@@ -8,6 +8,7 @@
     "CatMixin",
     "CustomNameVisibleMixin",
     "DirtPathBlockMixin",
+    "EatBlockGoalMixin",
     "NameTagItemMixin",
     "NoiseChunkGeneratorMixin",
     "OcelotMixin",

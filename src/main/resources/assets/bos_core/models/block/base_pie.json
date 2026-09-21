@@ -1,10 +1,8 @@
 {
   "textures": {
     "bottom": "bos_core:block/pie_bottom",
-    "top": "bos_core:block/pie_top",
     "side": "bos_core:block/pie_side",
-    "particle": "#inside",
-    "inside": "bos_core:block/pie_inner"
+    "particle": "#inside"
   },
   "elements": [
     {
