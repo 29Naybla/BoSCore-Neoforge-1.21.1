@@ -52,7 +52,7 @@ public class BoSResultSlot extends SlotItemHandler {
     protected void checkTakeAchievements(ItemStack stack) {
         stack.onCraftedBy(this.player.level(), this.player, this.removeCount);
 
-        if (this.player instanceof ServerPlayer serverplayer && this.container instanceof OvenBlockEntity) {
+        if (this.player instanceof ServerPlayer serverplayer) {
             ovenBlockEntity.awardUsedRecipesAndPopExperience(serverplayer);
         }
 

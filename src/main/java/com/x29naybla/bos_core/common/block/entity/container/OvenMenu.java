@@ -2,9 +2,11 @@ package com.x29naybla.bos_core.common.block.entity.container;
 
 import com.x29naybla.bos_core.common.block.entity.OvenBlockEntity;
 import com.x29naybla.bos_core.common.recipe.AbstractBakingRecipe;
+import com.x29naybla.bos_core.common.recipe.BakingServerPlaceRecipe;
 import com.x29naybla.bos_core.common.registry.BoSBlocks;
 import com.x29naybla.bos_core.common.registry.BoSMenuTypes;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -24,6 +26,12 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Objects;
 
 public class OvenMenu extends RecipeBookMenu<RecipeWrapper, AbstractBakingRecipe> {
+    private static final int GRID_SLOTS = 9;
+    private static final int RESULT_SLOT = 9;
+    private static final int FUEL_SLOT = 10;
+    private static final int INVENTORY_START = 11;
+    private static final int INVENTORY_END = INVENTORY_START + 36;
+
     public final OvenBlockEntity blockEntity;
     private final ContainerData data;
     protected final Level level;
@@ -43,9 +51,6 @@ public class OvenMenu extends RecipeBookMenu<RecipeWrapper, AbstractBakingRecipe
         assert blockEntity.getLevel() != null;
         this.canInteractWithCallable = ContainerLevelAccess.create(blockEntity.getLevel(), blockEntity.getBlockPos());
 
-        addPlayerInventory(inv);
-        addPlayerHotbar(inv);
-
         int index = 0;
         for (int x = 0; x < 3; x++) {
             for (int y = 0; y < 3; y++) {
@@ -53,8 +58,11 @@ public class OvenMenu extends RecipeBookMenu<RecipeWrapper, AbstractBakingRecipe
             }
         }
 
-        this.addSlot(new BoSFuelSlot(this.blockEntity.inventory, index++, 124,56));
-        this.addSlot(new BoSResultSlot(inv.player, (OvenBlockEntity) blockEntity, this.blockEntity.inventory, index, 124,17));
+        this.addSlot(new BoSResultSlot(inv.player, (OvenBlockEntity) blockEntity, this.blockEntity.inventory, 10, 124,17));
+        this.addSlot(new BoSFuelSlot(this.blockEntity.inventory, 9, 124,56));
+
+        addPlayerInventory(inv);
+        addPlayerHotbar(inv);
 
         addDataSlots(data);
     }
@@ -104,31 +112,29 @@ public class OvenMenu extends RecipeBookMenu<RecipeWrapper, AbstractBakingRecipe
         ItemStack copyOfSourceStack = sourceStack.copy();
 
 
-        if(index < 36) {
+        if(index >= INVENTORY_START) {
             //this is player inv
             boolean isFuel = AbstractFurnaceBlockEntity.isFuel(sourceStack);
 
-            if (isFuel && !moveItemStackTo(sourceStack, 36+9, 36+10, false)) {
-                if(!moveItemStackTo(sourceStack, 36, 36+9, false)) {
+            if (isFuel && !moveItemStackTo(sourceStack, FUEL_SLOT, FUEL_SLOT + 1, false)) {
+                if(!moveItemStackTo(sourceStack, 0, GRID_SLOTS, false)) {
                     return ItemStack.EMPTY;
                 }
             }
-            if(!moveItemStackTo(sourceStack, 36, 36+9, false)) {
+            if(!moveItemStackTo(sourceStack, 0, GRID_SLOTS, false)) {
                 return ItemStack.EMPTY;
             }
-        } else if (index == 36+10) {
+        } else if (index == RESULT_SLOT) {
             //this is BE output slot
-            if(!moveItemStackTo(sourceStack, 0, 36, true)) {
+            if(!moveItemStackTo(sourceStack, INVENTORY_START, INVENTORY_END, true)) {
                 return ItemStack.EMPTY;
             }
             copyOfSourceStack.onCraftedBy(player.level(), player, copyOfSourceStack.getCount());
-        } else if (index < 36+10) {
+        } else {
             //this is BE inv
-            if(!moveItemStackTo(sourceStack, 0, 36, false)) {
+            if(!moveItemStackTo(sourceStack, INVENTORY_START, INVENTORY_END, false)) {
                 return ItemStack.EMPTY;
             }
-        } else {
-            return ItemStack.EMPTY;
         }
 
         if (sourceStack.getCount() == 0) {
@@ -161,15 +167,23 @@ public class OvenMenu extends RecipeBookMenu<RecipeWrapper, AbstractBakingRecipe
     }
 
     @Override
+    @SuppressWarnings("unchecked")
+    public void handlePlacement(boolean placeAll, RecipeHolder<?> recipe, @NotNull ServerPlayer player) {
+        if (recipe.value() instanceof AbstractBakingRecipe) {
+            new BakingServerPlaceRecipe(this).recipeClicked(player, (RecipeHolder<AbstractBakingRecipe>) recipe, placeAll);
+        }
+    }
+
+    @Override
     public void fillCraftSlotsStackedContents(@NotNull StackedContents itemHelper) {
-        for (int i = 0; i < inventory.getSlots(); i++) {
+        for (int i = 0; i < GRID_SLOTS; i++) {
             itemHelper.accountSimpleStack(inventory.getStackInSlot(i));
         }
     }
 
     @Override
     public void clearCraftingContent() {
-        for (int i = 0; i < 9; i++) {
+        for (int i = 0; i < GRID_SLOTS; i++) {
             this.inventory.setStackInSlot(i, ItemStack.EMPTY);
         }
     }
@@ -181,7 +195,7 @@ public class OvenMenu extends RecipeBookMenu<RecipeWrapper, AbstractBakingRecipe
 
     @Override
     public int getResultSlotIndex() {
-        return 10;
+        return RESULT_SLOT;
     }
 
     @Override
@@ -196,7 +210,7 @@ public class OvenMenu extends RecipeBookMenu<RecipeWrapper, AbstractBakingRecipe
 
     @Override
     public int getSize() {
-        return 11;
+        return FUEL_SLOT + 1;
     }
 
     @Override
@@ -206,6 +220,6 @@ public class OvenMenu extends RecipeBookMenu<RecipeWrapper, AbstractBakingRecipe
 
     @Override
     public boolean shouldMoveToInventory(int slotIndex) {
-        return slotIndex < (getGridWidth() * getGridHeight());
+        return slotIndex < GRID_SLOTS;
     }
 }
