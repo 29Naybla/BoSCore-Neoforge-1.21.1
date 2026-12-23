@@ -2,9 +2,11 @@ package com.x29naybla.bos_core.common.block.entity.container;
 
 import com.x29naybla.bos_core.common.block.entity.OvenBlockEntity;
 import com.x29naybla.bos_core.common.recipe.AbstractBakingRecipe;
+import com.x29naybla.bos_core.common.recipe.BakingServerPlaceRecipe;
 import com.x29naybla.bos_core.common.registry.BoSBlocks;
 import com.x29naybla.bos_core.common.registry.BoSMenuTypes;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -161,6 +163,14 @@ public class OvenMenu extends RecipeBookMenu<RecipeWrapper, AbstractBakingRecipe
     private void addPlayerHotbar(Inventory playerInventory) {
         for (int i = 0; i< 9; i++) {
             this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 142));
+        }
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public void handlePlacement(boolean placeAll, RecipeHolder<?> recipe, @NotNull ServerPlayer player) {
+        if (recipe.value() instanceof AbstractBakingRecipe) {
+            new BakingServerPlaceRecipe(this).recipeClicked(player, (RecipeHolder<AbstractBakingRecipe>) recipe, placeAll);
         }
     }
 

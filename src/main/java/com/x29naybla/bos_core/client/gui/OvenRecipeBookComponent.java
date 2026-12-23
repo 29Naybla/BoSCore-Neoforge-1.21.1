@@ -1,6 +1,7 @@
 package com.x29naybla.bos_core.client.gui;
 
 import com.x29naybla.bos_core.BoSCore;
+import com.x29naybla.bos_core.common.recipe.BakingPlaceRecipe;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.network.chat.Component;
@@ -13,7 +14,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import javax.annotation.Nonnull;
 import java.util.List;
 
-public class OvenRecipeBookComponent extends RecipeBookComponent {
+public class OvenRecipeBookComponent extends RecipeBookComponent implements BakingPlaceRecipe<Ingredient> {
     protected static final WidgetSprites RECIPE_BOOK_BUTTONS = new WidgetSprites(
             ResourceLocation.fromNamespaceAndPath(BoSCore.MODID, "recipe_book/oven_enabled"),
             ResourceLocation.fromNamespaceAndPath(BoSCore.MODID, "recipe_book/oven_disabled"),
