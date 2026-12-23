@@ -5,8 +5,13 @@ import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 import javax.annotation.Nonnull;
+import java.util.List;
 
 public class OvenRecipeBookComponent extends RecipeBookComponent {
     protected static final WidgetSprites RECIPE_BOOK_BUTTONS = new WidgetSprites(
@@ -26,4 +31,12 @@ public class OvenRecipeBookComponent extends RecipeBookComponent {
         return Component.translatable("recipe_book.bakeable");
     }
 
+    @Override
+    public void setupGhostRecipe(RecipeHolder<?> recipe, List<Slot> slots) {
+        ItemStack result = recipe.value().getResultItem(this.minecraft.level.registryAccess());
+        Slot resultSlot = slots.get(this.menu.getResultSlotIndex());
+        this.ghostRecipe.setRecipe(recipe);
+        this.ghostRecipe.addIngredient(Ingredient.of(result), resultSlot.x, resultSlot.y);
+        this.placeRecipe(this.menu.getGridWidth(), this.menu.getGridHeight(), this.menu.getResultSlotIndex(), recipe, recipe.value().getIngredients().iterator(), 0);
+    }
 }

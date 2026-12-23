@@ -58,11 +58,6 @@ public abstract class AbstractBakingRecipe implements Recipe<RecipeWrapper> {
         return this.cookTime;
     }
 
-    @Override
-    public boolean isSpecial() {
-        return true;
-    }
-
     public boolean fuelMatches(ItemStack stack) {
         if (stack.isEmpty()) {
             return false;

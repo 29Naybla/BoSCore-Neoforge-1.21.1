@@ -84,6 +84,11 @@ public class BakingShapedRecipe extends AbstractBakingRecipe {
     }
 
     @Override
+    public boolean isIncomplete() {
+        return this.getIngredients().stream().filter(ingredient -> !ingredient.isEmpty()).anyMatch(Ingredient::hasNoItems);
+    }
+
+    @Override
     public @NotNull RecipeSerializer<?> getSerializer() {
         return BoSRecipeSerializers.BAKING_SHAPED.get();
     }
